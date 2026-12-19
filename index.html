@@ -615,18 +615,34 @@ function triggerSkill(k){
   }
 }
 
+const codeMap={KeyQ:'Q',KeyE:'E',KeyX:'X',KeyY:'Y',KeyF:'F',KeyR:'R',KeyC:'C',KeyT:'T',KeyG:'G',KeyV:'V'};
 addEventListener('keydown',e=>{
-  const k=e.key.toUpperCase();state.keys[k]=true;
+  state.keys[e.code]=true;
+  const k=codeMap[e.code];
   if(k==='E')startBarrage();
-  else if(SKILL_META[k])triggerSkill(k);
+  else if(k&&SKILL_META[k])triggerSkill(k);
 });
-addEventListener('keyup',e=>{const k=e.key.toUpperCase();state.keys[k]=false;if(k==='E')stopBarrage();});
+addEventListener('keyup',e=>{
+  state.keys[e.code]=false;
+  if(e.code==='KeyE')stopBarrage();
+});
+let lastMx=null,lastMy=null;
 addEventListener('mousemove',e=>{
   if(state.mode!=='play'||state.paused)return;
-  if(document.pointerLockElement===renderer.domElement){state.yaw-=e.movementX*0.0025;state.pitch=Math.max(-1.1,Math.min(1.1,state.pitch-e.movementY*0.0025));}
-  else if(e.buttons===1){state.yaw-=e.movementX*0.004;}
+  if(document.pointerLockElement===renderer.domElement){
+    state.yaw-=e.movementX*0.0025;
+    state.pitch=Math.max(-1.1,Math.min(1.1,state.pitch-e.movementY*0.0025));
+  }else{
+    if(lastMx!==null){
+      state.yaw-=(e.clientX-lastMx)*0.0045;
+      state.pitch=Math.max(-1.1,Math.min(1.1,state.pitch-(e.clientY-lastMy)*0.0035));
+    }
+    lastMx=e.clientX;lastMy=e.clientY;
+  }
 });
-renderer.domElement.addEventListener('click',()=>{if(state.mode==='play'&&!state.paused&&renderer.domElement.requestPointerLock)try{renderer.domElement.requestPointerLock();}catch(e){}});
+renderer.domElement.addEventListener('click',()=>{
+  if(state.mode==='play'&&!state.paused&&renderer.domElement.requestPointerLock)try{renderer.domElement.requestPointerLock();}catch(e){}
+});
 
 const joy=document.getElementById('joy'),knob=document.getElementById('knob');
 let joyId=null;
@@ -680,11 +696,13 @@ function loop(now){
 
   if(state.chatTimer>0){state.chatTimer-=dt;if(state.chatTimer<=0)document.getElementById('chat').classList.add('hide');}
   Object.keys(state.cds).forEach(k=>{if(state.cds[k]>0){state.cds[k]=Math.max(0,state.cds[k]-dt);const b=document.getElementById('sk_'+k);if(b)b.classList.toggle('cd',state.cds[k]>0);}});
+  if(state.keys.ArrowLeft)state.yaw+=2.2*dt;
+  if(state.keys.ArrowRight)state.yaw-=2.2*dt;
+  if(state.keys.ArrowUp)state.pitch=Math.min(1.1,state.pitch+1.5*dt);
+  if(state.keys.ArrowDown)state.pitch=Math.max(-1.1,state.pitch-1.5*dt);
 
-  if(state.standTimer>0){state.standTimer-=dt;if(state.standTimer<=0&&standMesh)standMesh.visible=false;}
-  if(state.stunTime>0)state.stunTime-=dt;
-  if(state.vampTime>0)state.vampTime-=dt;
-  if(state.burnTime>0){state.burnTime-=dt;state.hp-=14*dt;}
+  let mx=(state.keys.KeyD?1:0)-(state.keys.KeyA?1:0)+state.joy.x;
+  let mz=(state.keys.KeyS?1:0)-(state.keys.KeyW?1:0)+state.joy.y;
 
   if(state.tsTime>0){
     state.tsTime-=dt;
@@ -720,8 +738,6 @@ function loop(now){
     if(state.rrTime<=0){state.rrStage=0;state.pos.y=1.7;if(rollerMesh){scene.remove(rollerMesh);rollerMesh=null;}}
   }
 
-  let mx=(state.keys.D?1:0)-(state.keys.A?1:0)+state.joy.x;
-  let mz=(state.keys.S?1:0)-(state.keys.W?1:0)+state.joy.y;
   if(state.stunTime<=0&&state.rrStage===0){
     const spd=(state.barrage?4.8:7.8)*dt;
     const fwd=new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw));
