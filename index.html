@@ -749,7 +749,8 @@ function loop(now){
     if(state.pos.y<=1.7){state.pos.y=1.7;state.velY=0;}
   }
   camera.position.copy(state.pos);
-  camera.rotation.order='YXZ';camera.rotation.y=state.yaw;camera.rotation.x=state.pitch;
+ camera.rotation.order='YXZ';camera.rotation.y=state.yaw;camera.rotation.x=state.pitch;camera.rotation.z=0;
+
 
   if(state.barrage){
     state.barrageTime+=dt;
