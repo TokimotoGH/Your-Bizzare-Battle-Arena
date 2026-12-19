@@ -889,10 +889,6 @@ function loop(now){
     pl.t-=dt;
     if(state.pos.distanceTo(pl.mesh.position)<2.4&&state.rrStage===0)state.hp-=pl.dmg*dt;
     if(pl.t<=0){scene.remove(pl.mesh);return false;}
-  state.pools=state.pools.filter(pl=>{
-    pl.t-=dt;
-    if(state.pos.distanceTo(pl.mesh.position)<2.4&&state.rrStage===0)state.hp-=pl.dmg*dt;
-    if(pl.t<=0){scene.remove(pl.mesh);return false;}
     return true;
   });
 
