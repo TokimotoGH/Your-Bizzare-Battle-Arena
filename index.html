@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JoJo 3D: DIO Over Heaven</title>
+<title>Your Bizzare Battle Arena</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:system-ui,-apple-system,sans-serif;color:#fff}
@@ -71,7 +71,7 @@ h1{font-size:clamp(24px,5vw,44px);color:#ffd54f;text-shadow:0 0 18px rgba(255,21
 </div>
 
 <div id="menu" class="ov">
-  <h1>JOJO 3D: OVER HEAVEN</h1>
+  <h1>Your Bizzare Battle Arena</h1>
   <div style="margin-bottom:10px;color:#ffd54f;font-weight:700">Очки: <span id="mPts">0</span></div>
   <button class="btn" id="btnPlay">▶ ИГРАТЬ</button>
   <button class="btn sec" id="btnShop">🛒 МАГАЗИН</button>
@@ -121,7 +121,6 @@ h1{font-size:clamp(24px,5vw,44px);color:#ffd54f;text-shadow:0 0 18px rgba(255,21
     <button class="btn sec" onclick="closeOv('confirmExit')">Отмена</button>
   </div>
 </div>
-
 <script src="https://cloudflare.com"></script>
 <script>
 const DB_NAME='JoJo3D_AudioDB',STORE='sounds';
@@ -204,7 +203,7 @@ function renderSettings(){
   const box=document.getElementById('setList');box.innerHTML='';
   SOUND_GROUPS.forEach(g=>{
     const acc=document.createElement('div');acc.className='acc';
-    acc.innerHTML=`<div class="acc-h" onclick="this.parentElement.classList.toggle('open')"><span>${g.title}</span><span>▼</span></div><div class="acc-b"></div>`;
+    acc.innerHTML='<div class="acc-h" onclick="this.parentElement.classList.toggle(\'open\')"><span>'+g.title+'</span><span>▼</span></div><div class="acc-b"></div>';
     const body=acc.querySelector('.acc-b');
     const addRows=(arr,lbl)=>{
       if(!arr.length)return;
@@ -213,12 +212,12 @@ function renderSettings(){
         const r=document.createElement('div');r.className='srow';
         const has=!!soundBuffers[k];
         const v=soundVols[k]!==undefined?soundVols[k]:1;
-        r.innerHTML=`<span>${n} ${has?'✅':'⚪'}</span>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input type="range" min="0" max="1" step="0.05" value="${v}" style="width:70px" oninput="soundVols['${k}']=+this.value;localStorage.setItem('jj_vols',JSON.stringify(soundVols))">
-          <label class="mini" style="padding:4px 8px;font-size:11px">Файл<input type="file" accept="audio/*" hidden onchange="if(this.files[0])saveSound('${k}',this.files[0])"></label>
-          ${has?`<button class="mini" style="padding:4px 8px;font-size:11px" onclick="playSnd('${k}')">▶</button>`:''}
-        </div>`;
+        r.innerHTML='<span>'+n+' '+(has?'✅':'⚪')+'</span>'+
+        '<div style="display:flex;align-items:center;gap:6px">'+
+          '<input type="range" min="0" max="1" step="0.05" value="'+v+'" style="width:70px" oninput="soundVols[\''+k+'\']=+this.value;localStorage.setItem(\'jj_vols\',JSON.stringify(soundVols))">'+
+          '<label class="mini" style="padding:4px 8px;font-size:11px">Файл<input type="file" accept="audio/*" hidden onchange="if(this.files[0])saveSound(\''+k+'\',this.files[0])"></label>'+
+          (has?'<button class="mini" style="padding:4px 8px;font-size:11px" onclick="playSnd(\''+k+'\')">▶</button>':'')+
+        '</div>';
         body.appendChild(r);
       });
     };
@@ -238,16 +237,16 @@ function renderShop(tab=shopTab){
     Object.entries(CHARS).forEach(([id,c])=>{
       const owned=save.chars.includes(id),eq=save.curChar===id;
       const d=document.createElement('div');d.className='card';
-      d.innerHTML=`<div><b>${c.name}</b><div style="font-size:12px;color:#aaa">HP: ${c.hp} | Базовый урон: ${c.dmg}</div></div>
-      <button class="btn" style="min-width:130px;padding:8px 12px;font-size:13px" onclick="buyChar('${id}')">${eq?'Выбран':owned?'Выбрать':c.price+' очк.'}</button>`;
+      d.innerHTML='<div><b>'+c.name+'</b><div style="font-size:12px;color:#aaa">HP: '+c.hp+' | Базовый урон: '+c.dmg+'</div></div>'+
+      '<button class="btn" style="min-width:130px;padding:8px 12px;font-size:13px" onclick="buyChar(\''+id+'\')">'+(eq?'Выбран':owned?'Выбрать':c.price+' очк.')+'</button>';
       list.appendChild(d);
     });
   }else{
     Object.entries(ALLIES).forEach(([id,a])=>{
       const owned=save.allies.includes(id),eq=save.eqAllies.includes(id);
       const d=document.createElement('div');d.className='card';
-      d.innerHTML=`<div><b>${a.name}</b><div style="font-size:12px;color:#aaa">HP: ${a.hp} | Урон: ${a.dmg}</div></div>
-      <button class="btn" style="min-width:130px;padding:8px 12px;font-size:13px" onclick="buyAlly('${id}')">${eq?'В команде (Снять)':owned?'Взять в команду':a.price+' очк.'}</button>`;
+      d.innerHTML='<div><b>'+a.name+'</b><div style="font-size:12px;color:#aaa">HP: '+a.hp+' | Урон: '+a.dmg+'</div></div>'+
+      '<button class="btn" style="min-width:130px;padding:8px 12px;font-size:13px" onclick="buyAlly(\''+id+'\')">'+(eq?'В команде (Снять)':owned?'Взять в команду':a.price+' очк.')+'</button>';
       list.appendChild(d);
     });
   }
@@ -501,13 +500,6 @@ function spawnWave(w){
 }
 
 function playerMult(){return (1+state.statBonus*0.001)*CHARS[save.curChar].dmg;}
-
-function dealDmg(e,raw,byPlayer=true,ignoreBossRule=false){
-  if(e.hp<=0)return;
-  if(e.invuln>0)return;
-  if(e.boss==='polnareff'&&e.phase2&&state.tsTime<=0&&!ignoreBossRule){floatText(e.mesh.position.clone().add(new THREE.Vector3(0,2.8,0)),'БЛОК!','#90caf9');return;}
-  if(state.tsTime>0){
-    const prev=state.pendingDmg.get(e)||0;
 function dealDmg(e,raw,byPlayer=true,ignoreBossRule=false){
   if(e.hp<=0||e.invuln>0)return;
   if(e.boss==='polnareff'&&e.phase2&&state.tsTime<=0&&!ignoreBossRule){
@@ -673,7 +665,6 @@ document.getElementById('btnCont').onclick=()=>{state.paused=false;document.getE
 document.getElementById('btnPauseSet').onclick=()=>{renderSettings();document.getElementById('settings').classList.remove('hide');};
 document.getElementById('btnExit').onclick=()=>{document.getElementById('warnPts').textContent=state.runPts;document.getElementById('confirmExit').classList.remove('hide');};
 document.getElementById('btnConfirmYes').onclick=returnToMenu;
-
 let last=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
@@ -709,17 +700,13 @@ function loop(now){
   const timeFrozen=state.tsTime>0||state.tsDelay>0;
 
   if(state.rrStage===1){
-  if(state.rrStage===1){
-    state.rrTime-=dt;
-    state.pos.y=1.7+(3-state.rrTime)*2.4;
+    state.rrTime-=dt;state.pos.y=1.7+(3-state.rrTime)*2.4;
     if(state.rrTime<=0){
-      state.rrStage=2;
-      state.rrTime=4.0;
+      state.rrStage=2;state.rrTime=4.0;
       rollerMesh=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,4.2,16),new THREE.MeshStandardMaterial({color:0xfbc02d}));
       rollerMesh.rotation.z=Math.PI/2;
       const fwd=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),state.yaw);
-      rollerMesh.position.copy(state.pos).add(fwd.multiplyScalar(5));
-      rollerMesh.position.y=2.2;
+      rollerMesh.position.copy(state.pos).add(fwd.multiplyScalar(5));rollerMesh.position.y=2.2;
       scene.add(rollerMesh);
       playSnd(save.curChar+'_barrage',4);
       state.enemies.forEach(e=>{if(e.boss&&state.tsTime<=0)e.mesh.position.add(new THREE.Vector3(12,0,12));});
@@ -728,17 +715,9 @@ function loop(now){
     state.rrTime-=dt;
     if(rollerMesh){
       rollerMesh.position.y=1.8+Math.sin(now*0.05)*0.25;
-      state.enemies.forEach(e=>{
-        if(e.hp>0&&e.mesh.position.distanceTo(rollerMesh.position)<6.5){
-          dealDmg(e,playerMult()*3.4*dt,true);
-        }
-      });
+      state.enemies.forEach(e=>{if(e.hp>0&&e.mesh.position.distanceTo(rollerMesh.position)<6.5)dealDmg(e,playerMult()*3.4*dt,true);});
     }
-    if(state.rrTime<=0){
-      state.rrStage=0;
-      state.pos.y=1.7;
-      if(rollerMesh){scene.remove(rollerMesh);rollerMesh=null;}
-    }
+    if(state.rrTime<=0){state.rrStage=0;state.pos.y=1.7;if(rollerMesh){scene.remove(rollerMesh);rollerMesh=null;}}
   }
 
   let mx=(state.keys.D?1:0)-(state.keys.A?1:0)+state.joy.x;
@@ -752,14 +731,11 @@ function loop(now){
     state.pos.z=Math.max(-36,Math.min(36,state.pos.z));
   }
   if(state.rrStage===0){
-    state.velY-=18*dt;
-    state.pos.y+=state.velY*dt;
+    state.velY-=18*dt;state.pos.y+=state.velY*dt;
     if(state.pos.y<=1.7){state.pos.y=1.7;state.velY=0;}
   }
   camera.position.copy(state.pos);
-  camera.rotation.order='YXZ';
-  camera.rotation.y=state.yaw;
-  camera.rotation.x=state.pitch;
+  camera.rotation.order='YXZ';camera.rotation.y=state.yaw;camera.rotation.x=state.pitch;
 
   if(state.barrage){
     state.barrageTime+=dt;
@@ -767,17 +743,11 @@ function loop(now){
     fpRArm.position.z=-0.65+Math.sin(now*0.045)*0.32;
     const t=getNearestEnemy(3.5);
     if(t){
-      if(t.boss==='polnareff'&&!t.phase2&&t.breathe<=0){
-        floatText(t.mesh.position.clone().add(new THREE.Vector3(0,2.7,0)),'ПАРИРОВАНИЕ!','#ffd54f');
-      }else{
-        dealDmg(t,playerMult()*1.15*dt*5,true);
-      }
+      if(t.boss==='polnareff'&&!t.phase2&&t.breathe<=0)floatText(t.mesh.position.clone().add(new THREE.Vector3(0,2.7,0)),'ПАРИРОВАНИЕ!','#ffd54f');
+      else dealDmg(t,playerMult()*1.15*dt*5,true);
     }
     if(state.barrageTime>=4.0)stopBarrage();
-  }else{
-    fpLArm.position.z=-0.55;
-    fpRArm.position.z=-0.55;
-  }
+  }else{fpLArm.position.z=-0.55;fpRArm.position.z=-0.55;}
 
   if(state.kickTime>0){
     state.kickTime-=dt;
@@ -785,17 +755,11 @@ function loop(now){
     fpRLeg.position.set(0.2,-0.32,-0.75+Math.sin(now*0.05)*0.35);
     const t=getNearestEnemy(3.8);
     if(t)dealDmg(t,playerMult()*1.4*dt*5,true);
-  }else{
-    fpLLeg.position.set(-0.22,-0.9,-0.6);
-    fpRLeg.position.set(0.22,-0.9,-0.6);
-  }
+  }else{fpLLeg.position.set(-0.22,-0.9,-0.6);fpRLeg.position.set(0.22,-0.9,-0.6);}
 
   state.allies.forEach(a=>{
     a.talkCd-=dt;
-    if(a.talkCd<=0){
-      a.talkCd=14+Math.random()*8;
-      say(a.name,'Держись, Дио Брандо! Мы прикроем!',a.id+'_t1');
-    }
+    if(a.talkCd<=0){a.talkCd=14+Math.random()*8;say(a.name,'Держись, Дио Брандо! Мы прикроем!',a.id+'_t1');}
     if(timeFrozen&&a.id==='dima')return;
     let target=null,bd=99;
     state.enemies.forEach(e=>{
@@ -807,18 +771,10 @@ function loop(now){
     });
     if(a.id==='dima'){
       a.specCd-=dt;
-      if(a.specCd<=0&&state.hp<state.maxHp*0.8){
-        a.specCd=12;
-        state.hp=Math.min(state.maxHp,state.hp+120);
-        playSnd('dima_heal');
-        spawnRingFx(state.pos,0x69f0ae,2.5);
-      }
+      if(a.specCd<=0&&state.hp<state.maxHp*0.8){a.specCd=12;state.hp=Math.min(state.maxHp,state.hp+120);playSnd('dima_heal');spawnRingFx(state.pos,0x69f0ae,2.5);}
     }
     if(!target)return;
-    const dir=target.mesh.position.clone().sub(a.mesh.position);
-    dir.y=0;
-    const dist=dir.length();
-    dir.normalize();
+    const dir=target.mesh.position.clone().sub(a.mesh.position);dir.y=0;const dist=dir.length();dir.normalize();
     a.mesh.rotation.y=Math.atan2(dir.x,dir.z);
     if(a.type==='ranged'){
       if(dist>15)a.mesh.position.addScaledVector(dir,4.2*dt);
@@ -826,12 +782,9 @@ function loop(now){
       if(a.reload>0){a.reload-=dt;return;}
       a.atkCd-=dt;
       if(a.atkCd<=0){
-        a.atkCd=0.65;
-        a.ammo--;
-        playSnd('ashot_shoot');
+        a.atkCd=0.65;a.ammo--;playSnd('ashot_shoot');
         const b=new THREE.Mesh(new THREE.SphereGeometry(0.14,8,8),new THREE.MeshBasicMaterial({color:0xffd54f}));
-        b.position.copy(a.mesh.position).add(new THREE.Vector3(0,1.4,0));
-        scene.add(b);
+        b.position.copy(a.mesh.position).add(new THREE.Vector3(0,1.4,0));scene.add(b);
         state.projs.push({mesh:b,target,spd:18,dmg:a.dmg*(1+state.statBonus*0.001),from:'ally',life:3});
         if(a.ammo<=0){a.ammo=6;a.reload=2.4;playSnd('ashot_reload');}
       }
@@ -839,11 +792,7 @@ function loop(now){
       if(dist>2.4)a.mesh.position.addScaledVector(dir,5.4*dt);
       else{
         a.atkCd-=dt;
-        if(a.atkCd<=0){
-          a.atkCd=0.8;
-          playSnd(a.id+'_barrage',1.2);
-          dealDmg(target,a.dmg*(1+state.statBonus*0.001),false);
-        }
+        if(a.atkCd<=0){a.atkCd=0.8;playSnd(a.id+'_barrage',1.2);dealDmg(target,a.dmg*(1+state.statBonus*0.001),false);}
       }
     }
   });
@@ -851,21 +800,12 @@ function loop(now){
   state.enemies=state.enemies.filter(e=>e.hp>0);
   state.enemies.forEach(e=>{
     const v=e.mesh.position.clone().add(new THREE.Vector3(0,3.1,0)).project(camera);
-    if(v.z<1){
-      e.hpEl.style.display='block';
-      e.hpEl.style.left=((v.x*0.5+0.5)*innerWidth)+'px';
-      e.hpEl.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';
-      e.hpEl.textContent=Math.ceil(e.hp)+'/'+e.maxHp;
-    }else{
-      e.hpEl.style.display='none';
-    }
+    if(v.z<1){e.hpEl.style.display='block';e.hpEl.style.left=((v.x*0.5+0.5)*innerWidth)+'px';e.hpEl.style.top=((-v.y*0.5+0.5)*innerHeight)+'px';e.hpEl.textContent=Math.ceil(e.hp)+'/'+e.maxHp;}
+    else e.hpEl.style.display='none';
 
     if(timeFrozen)return;
     if(e.invuln>0)e.invuln-=dt;
-    const toP=state.pos.clone().sub(e.mesh.position);
-    toP.y=0;
-    const dist=toP.length();
-    toP.normalize();
+    const toP=state.pos.clone().sub(e.mesh.position);toP.y=0;const dist=toP.length();toP.normalize();
     e.mesh.rotation.y=Math.atan2(toP.x,toP.z);
 
     if(e.boss==='polnareff'){
@@ -878,12 +818,9 @@ function loop(now){
       if(e.flee>0){e.flee-=dt;e.mesh.position.addScaledVector(toP,-e.spd*1.25*dt);return;}
       e.fightTimer+=dt;
       if(e.fightTimer>=7){
-        e.fightTimer=0;
-        e.invuln=1.2;
-        playSnd('avdol_fire');
+        e.fightTimer=0;e.invuln=1.2;playSnd('avdol_fire');
         const fb=new THREE.Mesh(new THREE.SphereGeometry(0.45,10,10),new THREE.MeshBasicMaterial({color:0xff5722}));
-        fb.position.copy(e.mesh.position).add(new THREE.Vector3(0,1.6,0));
-        scene.add(fb);
+        fb.position.copy(e.mesh.position).add(new THREE.Vector3(0,1.6,0));scene.add(fb);
         state.projs.push({mesh:fb,dir:toP.clone(),spd:15,dmg:e.dmg*1.4,from:'enemy',life:3});
       }
     }
@@ -894,8 +831,7 @@ function loop(now){
       if(e.atkCd<=0&&dist<=18){
         e.atkCd=0.75;
         const sp=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,8),new THREE.MeshBasicMaterial({color:0x76ff03}));
-        sp.position.copy(e.mesh.position).add(new THREE.Vector3(0,1.6,0));
-        scene.add(sp);
+        sp.position.copy(e.mesh.position).add(new THREE.Vector3(0,1.6,0));scene.add(sp);
         state.projs.push({mesh:sp,dir:toP.clone(),spd:14,dmg:e.dmg,from:'spit',life:1.4});
       }
       return;
@@ -905,20 +841,15 @@ function loop(now){
       e.mesh.position.addScaledVector(toP,e.spd*(e.type==='tank'?1.35:1)*dt);
     }else if(state.vampTime<=0&&state.rrStage===0){
       if(e.type==='tank'&&e.atkCd<=0){
-        state.stunTime=1.5;
-        state.hp-=e.dmg;
-        e.atkCd=3.5;
-        floatText(state.pos,'STUNNED!','#ff5252');
+        state.stunTime=1.5;state.hp-=e.dmg;e.atkCd=3.5;floatText(state.pos,'STUNNED!','#ff5252');
       }else if(e.windup<=0&&e.atkCd<=0){
         e.windup=0.25;
       }
     }
     if(e.windup>0){
-      e.windup-=dt;
-      e.mesh.userData.rArm.rotation.x=-1.4;
+      e.windup-=dt;e.mesh.userData.rArm.rotation.x=-1.4;
       if(e.windup<=0){
-        e.mesh.userData.rArm.rotation.x=0;
-        e.atkCd=1.1;
+        e.mesh.userData.rArm.rotation.x=0;e.atkCd=1.1;
         if(dist<=2.6&&state.vampTime<=0&&state.rrStage===0){
           state.hp-=e.dmg;
           if(e.boss==='avdol'&&e.rage>0)state.burnTime=5;
@@ -931,33 +862,24 @@ function loop(now){
 
   state.projs=state.projs.filter(p=>{
     p.life-=dt;
-    if(p.target&&p.target.hp>0){
-      p.dir=p.target.mesh.position.clone().add(new THREE.Vector3(0,1.2,0)).sub(p.mesh.position).normalize();
-    }
+    if(p.target&&p.target.hp>0)p.dir=p.target.mesh.position.clone().add(new THREE.Vector3(0,1.2,0)).sub(p.mesh.position).normalize();
     p.mesh.position.addScaledVector(p.dir,p.spd*dt);
     if(p.from==='player'||p.from==='ally'){
       for(const e of state.enemies){
         if(e.hp>0&&e.mesh.position.distanceTo(p.mesh.position)<1.6){
-          if(e.boss==='polnareff'&&e.phase2&&p.from==='player'){
-            floatText(e.mesh.position,'ОТБИЛ НОЖ!','#90caf9');
-          }else{
-            dealDmg(e,p.dmg,p.from==='player');
-          }
-          scene.remove(p.mesh);
-          return false;
+          if(e.boss==='polnareff'&&e.phase2&&p.from==='player'){floatText(e.mesh.position,'ОТБИЛ НОЖ!','#90caf9');}
+          else dealDmg(e,p.dmg,p.from==='player');
+          scene.remove(p.mesh);return false;
         }
       }
     }else if(p.mesh.position.distanceTo(state.pos)<1.5){
       if(state.rrStage===0)state.hp-=p.dmg;
       if(p.from==='spit'){
         const pm=new THREE.Mesh(new THREE.CircleGeometry(2.2,16),new THREE.MeshBasicMaterial({color:0x76ff03,transparent:true,opacity:0.55}));
-        pm.rotation.x=-Math.PI/2;
-        pm.position.set(p.mesh.position.x,0.06,p.mesh.position.z);
-        scene.add(pm);
+        pm.rotation.x=-Math.PI/2;pm.position.set(p.mesh.position.x,0.06,p.mesh.position.z);scene.add(pm);
         state.pools.push({mesh:pm,t:2.5,dmg:p.dmg*0.6});
       }
-      scene.remove(p.mesh);
-      return false;
+      scene.remove(p.mesh);return false;
     }
     if(p.life<=0){scene.remove(p.mesh);return false;}
     return true;
@@ -967,12 +889,15 @@ function loop(now){
     pl.t-=dt;
     if(state.pos.distanceTo(pl.mesh.position)<2.4&&state.rrStage===0)state.hp-=pl.dmg*dt;
     if(pl.t<=0){scene.remove(pl.mesh);return false;}
+  state.pools=state.pools.filter(pl=>{
+    pl.t-=dt;
+    if(state.pos.distanceTo(pl.mesh.position)<2.4&&state.rrStage===0)state.hp-=pl.dmg*dt;
+    if(pl.t<=0){scene.remove(pl.mesh);return false;}
     return true;
   });
 
   state.fx=state.fx.filter(f=>{
-    f.t+=dt;
-    const k=f.t/f.dur;
+    f.t+=dt;const k=f.t/f.dur;
     if(f.maxS>1)f.mesh.scale.setScalar(1+k*f.maxS);
     if(f.mesh.material.opacity!==undefined)f.mesh.material.opacity=1-k;
     if(k>=1){scene.remove(f.mesh);return false;}
@@ -983,18 +908,11 @@ function loop(now){
     const isBoss=state.wave===10||state.wave===20;
     state.ptsBonus+=(isBoss?5:2);
     const wGain=Math.round((25+state.wave*12)*(1+state.ptsBonus/100));
-    state.runPts+=wGain;
-    save.pts+=wGain;
-    persist();
-    state.wave++;
-    spawnWave(state.wave);
+    state.runPts+=wGain;save.pts+=wGain;persist();
+    state.wave++;spawnWave(state.wave);
   }
 
-  if(state.hp<=0){
-    alert('Поражение на волне '+state.wave+'! Заработано очков: '+state.runPts);
-    returnToMenu();
-    return;
-  }
+  if(state.hp<=0){alert('Поражение на волне '+state.wave+'! Заработано очков: '+state.runPts);returnToMenu();return;}
 
   document.getElementById('hWave').textContent=state.wave;
   document.getElementById('hEn').textContent=state.enemies.length;
@@ -1013,3 +931,4 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+
