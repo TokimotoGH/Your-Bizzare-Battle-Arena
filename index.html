@@ -327,14 +327,15 @@ const state={
 };
 
 const fpGroup=new THREE.Group();camera.add(fpGroup);scene.add(camera);
-const fpLArm=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.65,0.18),new THREE.MeshStandardMaterial({color:0xf2c29b}));
+const fpLArm=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.65),new THREE.MeshStandardMaterial({color:0xf2c29b}));
 const fpRArm=fpLArm.clone();
-fpLArm.position.set(-0.42,-0.38,-0.55);fpRArm.position.set(0.42,-0.38,-0.55);
+fpLArm.position.set(-0.36,-0.34,-0.55);fpLArm.rotation.set(0.15,-0.12,0);
+fpRArm.position.set(0.36,-0.34,-0.55);fpRArm.rotation.set(0.15,0.12,0);
 fpGroup.add(fpLArm,fpRArm);
 
-const fpLLeg=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.75,0.22),new THREE.MeshStandardMaterial({color:0x1b1b24}));
+const fpLLeg=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.75),new THREE.MeshStandardMaterial({color:0x1b1b24}));
 const fpRLeg=fpLLeg.clone();
-fpLLeg.position.set(-0.22,-0.9,-0.6);fpRLeg.position.set(0.22,-0.9,-0.6);
+fpLLeg.position.set(-0.22,-0.85,-0.55);fpRLeg.position.set(0.22,-0.85,-0.55);
 fpGroup.add(fpLLeg,fpRLeg);
 
 let standMesh=null,rollerMesh=null;
@@ -399,7 +400,7 @@ function startGame(){
   const c=CHARS[save.curChar];
   state.mode='play';state.paused=false;state.wave=1;state.maxHp=c.hp;state.hp=c.hp;
   state.runPts=0;state.statBonus=0;state.ptsBonus=0;
-  state.pos.set(0,1.7,0);state.yaw=0;state.pitch=0;state.velY=0;
+  state.pos.set(0,2.45,0);state.yaw=0;state.pitch=0;state.velY=0;
   state.standOut=false;state.barrage=false;state.barrageTime=0;state.kickTime=0;state.vampTime=0;
   state.tsTime=0;state.tsDelay=0;state.rrTime=0;state.rrStage=0;state.stunTime=0;state.burnTime=0;
   Object.keys(state.cds).forEach(k=>state.cds[k]=0);
@@ -746,7 +747,7 @@ function loop(now){
   }
   if(state.rrStage===0){
     state.velY-=18*dt;state.pos.y+=state.velY*dt;
-    if(state.pos.y<=1.7){state.pos.y=1.7;state.velY=0;}
+    if(state.pos.y<=2.45){state.pos.y=2.45;state.velY=0;}
   }
   camera.position.copy(state.pos);
  camera.rotation.order='YXZ';camera.rotation.y=state.yaw;camera.rotation.x=state.pitch;camera.rotation.z=0;
